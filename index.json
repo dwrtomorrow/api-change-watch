@@ -1,0 +1,16 @@
+{
+  "skills": [
+    {
+      "name": "api-change-watch",
+      "version": "2",
+      "files": [
+        "SKILL.md",
+        "references/workflow.md",
+        "references/output-format.md",
+        "references/sources.md",
+        "references/regulation-original.txt",
+        "scripts/dump-xlsx.ps1"
+      ]
+    }
+  ]
+}
