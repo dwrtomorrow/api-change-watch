@@ -53,6 +53,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File "$env:USERPROFILE\.config\op
 - Браузер (`browse.navigate` + `browse.eval` по `document.body.innerText`) — для SPA/JS: `docs.ozon.ru`, `apidoc.cdek.ru`, `api-cdek.yonote.ru`, `dev.wildberries.ru`.
 - Telegram: `https://t.me/s/<канал>`, парсить `.tgme_widget_message` (`time[datetime]`, `data-post`, текст).
 - Известные блокировки и чем компенсировать — `references/sources.md`, раздел «Доступ».
+- Если страница не открывается обычным способом (`webfetch`) — открыть её через встроенный браузер OpenCode (`browse.navigate` + `browse.eval` по `document.body.innerText`). Повторить попытку ещё 2 раза с интервалом в 30 секунд между попытками. Если и после этого контент не извлёкся — зафиксировать URL в блоке Д с причиной и компенсацией.
 
 ## 3. Формат ответа
 
