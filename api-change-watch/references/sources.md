@@ -12,12 +12,12 @@
 | Ozon | https://docs.ozon.ru/api/seller/ | web (SPA) |
 | Wildberries | https://seller.wildberries.ru/news-v2/news-list?types=8 | web (авторизация) |
 | Wildberries | https://t.me/s/wb_api_notifications | Telegram |
-| Wildberries | https://chat.wb.ru/all/019e9619-ce9e-7d5e-b08d-cc5db2297a92 | web |
-| Wildberries | https://dev.wildberries.ru/release-notes | web (бот-защита) |
-| Wildberries | https://dev.wildberries.ru/ | web (бот-защита) |
+| Wildberries | https://chat.wb.ru/all/019e9619-ce9e-7d5e-b08d-cc5db2297a93 | web |
+| Wildberries | https://dev.wildberries.ru/release-notes | web (открывается в браузере) |
+| Wildberries | https://dev.wildberries.ru/ | web (открывается в браузере) |
 | Яндекс Маркет | https://yandex.ru/dev/market/partner-api/doc/ru/changelog/all | web (есть `.md`) |
 | Яндекс Маркет | https://t.me/s/yandex_market_api | Telegram |
-| Яндекс Маркет | https://yandex.ru/dev/market/partner-api/doc/ru/ | web (есть `.md`) |
+| Яндекс Маркет | https://yandex.ru/dev/market/partner-api/doc/ru/ | web (лендинг без журнала) |
 | Мегамаркет | https://openapi.megamarket.ru/ (гиперссылка вне таблицы) | web |
 | CDEK | https://api-cdek.yonote.ru/share/api-cdek | web (SPA) |
 | CDEK | https://apidoc.cdek.ru/ | web (SPA) |
@@ -27,27 +27,40 @@
 
 Дополнительно к проверке плановых — те же True API доки: страница версий (`v.NNN.0 от ДД.ММ.ГГГГ`) и changelog в `docs.crpt.ru/gismt/Exchange/`.
 
-## Доступ: что работает и чем компенсировать
+## Доступ: что работает и чем компенсировать (факт 09.12.2026)
 
-| Проблема | Проявление | Решение |
-|---|---|---|
-| `docs.ozon.ru` | webfetch «Too many redirects»; браузер отдаёт пустой `innerText` (SPA на JS) | ждать 3–5 с, повторять `eval` по `document.body.innerText`; не вышло — компенсировать `t.me/s/OzonSellerAPI`, URL оставить в блоке Д |
-| `dev.wildberries.ru` | HTTP 498 / «Проверяем браузер» | 2 попытки с ожиданием 6–10 с; не помогло — Telegram WB, URL в блок Д |
-| `seller.wildberries.ru` | пустой контент, авторизация | то же; в Д писать «требуется авторизация» |
-| `chat.wb.ru` | редирект на лендинг приложения | сразу в блок Д |
-| `api-cdek.yonote.ru` | SPA, контент не извлекается | 2 попытки, потом `apidoc.cdek.ru`; оба в Д, если пусто |
-| `apidoc.cdek.ru` | заставка/«Portal of CDEK API», JS не догружается | повторить с `waitUntil: load` + 5–10 с; в Д писать «контент не извлёкся» |
-| `registry.intuot.crpt.ru` | редирект на `/byteam/Login` | «требуется авторизация», компенсация — docs.crpt.ru |
-| `docs.crpt.ru/gismt/True_API/` | >5 МБ для webfetch | только браузер + `eval` по тексту |
-| Telegram `t.me/s/...` | таймаут сети | повторить; если сеть не пускает — в блок Д с причиной «таймаут» |
+| Сервис | URL | Фактический результат | Статус | Чем компенсировано |
+|---|---|---|---|---|
+| Ozon | https://docs.ozon.ru/api/seller/?__rr=1#tag/News | Открывается в браузере; `snapshot` может таймаутить; извлекать через `browser.eval` по `document.body.innerText` | открыт, контент не извлечён | `t.me/s/OzonSellerAPI` (Telegram) |
+| Ozon | https://t.me/s/OzonSellerAPI | Прочитан через веб-версию Telegram | прочитан | — |
+| Ozon | https://docs.ozon.ru/api/seller/ | То же, что `#tag/News` (один документ) | открыт, контент не извлечён | `t.me/s/OzonSellerAPI` |
+| Wildberries | https://seller.wildberries.ru/news-v2/news-list?types=8 | Требуется авторизация | не открыт: требуется авторизация | `t.me/s/wb_api_notifications` |
+| Wildberries | https://t.me/s/wb_api_notifications | Прочитан через веб-версию Telegram | прочитан | — |
+| Wildberries | https://chat.wb.ru/all/019e9619-ce9e-7d5e-b08d-cc5db2297a93 | Редирект на лендинг приложения | не открыт: редирект | `t.me/s/wb_api_notifications` |
+| Wildberries | https://dev.wildberries.ru/release-notes | Открывается в браузере (бот-защита не подтверждена) | прочитан | — |
+| Wildberries | https://dev.wildberries.ru/ | Открывается в браузере | прочитан | — |
+| Яндекс Маркет | https://yandex.ru/dev/market/partner-api/doc/ru/changelog/all | Прочитан, есть `.md` | прочитан | — |
+| Яндекс Маркет | https://t.me/s/yandex_market_api | Прочитан через веб-версию Telegram | прочитан | — |
+| Яндекс Маркет | https://yandex.ru/dev/market/partner-api/doc/ru/ | Открывается, но это лендинг без журнала изменений | прочитан, журнала изменений нет | `changelog/all` |
+| Мегамаркет | https://openapi.megamarket.ru/ | Прочитан, журнала изменений нет | прочитан, журнала изменений нет | — |
+| CDEK | https://api-cdek.yonote.ru/share/api-cdek | SPA, контент не извлёкся | открыт, контент не извлечён | `apidoc.cdek.ru` (для changelog, не для планов) |
+| CDEK | https://apidoc.cdek.ru/ | Открывается, раздел «История изменений» | прочитан | — |
+| ГИС МТ | https://docs.crpt.ru/gismt/Exchange/?search=планы%20изменения | Прочитан | прочитан | — |
+| ГИС МТ | https://docs.crpt.ru/gismt/True_API/ | Прочитан (>5 МБ, только браузер) | прочитан | — |
+| ГИС МТ | https://registry.intuot.crpt.ru/byteam/Main?scene=eller.kbase.main | Требуется авторизация | не открыт: требуется авторизация | `docs.crpt.ru/gismt/True_API/` |
+
+**Правило:** «открыт» (загрузилась вкладка, HTTP 200) ≠ «прочитан» (извлечён и проверен содержательный текст).
+**Компенсация по типу контента:** планы CDEК (`api-cdek.yonote.ru`) нельзя компенсировать обычным changelog’ом (`apidoc.cdek.ru`) — в блоке Д указать, что A2 по CDEК может быть неполной.
 
 ## Повторные попытки через встроенный браузер
 
 Если страница не открывается обычным способом (`webfetch`):
-1. Открыть её через встроенный браузер OpenCode (`browse.navigate` + `browse.eval` по `document.body.innerText`).
-2. Если контент не извлёкся — подождать 30 секунд и повторить попытку.
-3. Если и во второй раз не получилось — ещё раз подождать 30 секунд и сделать третью и последнюю попытку.
-4. Если после трёх попыток контент всё не извлёкся — зафиксировать URL в блоке Д с причиной и компенсацией.
+1. Открыть её через встроенный браузер OpenCode (`browser.tabs.open` → дождаться `loading=false` / целевого текста через `browser.wait_for`, до 60 с → `browser.snapshot` → `browser.eval`).
+2. Если `snapshot` ушёл в таймаут — сразу пробовать `browser.eval` по `document.body.innerText` на той же вкладке.
+3. Если контент не извлёкся — подождать 30 секунд и повторить попытку (второй запуск браузера).
+4. Если и во второй раз не получилось — ещё раз подождать 30 секунд и сделать третью и последнюю попытку.
+5. Если после трёх попыток контент всё не извлёкся — зафиксировать URL в блоке Д со статусом `открыт, контент не извлечён` или `не открыт: <причина>`, причиной и компенсацией.
+6. Все открытые вкладки закрыть через `browser.tabs.close`.
 
 Титры/подсказки: у Яндекс-доков Diplodoc отдаёт markdown по суффиксу `.md` (`.../changelog/all.md`) — быстрее и чище, чем HTML.
 
