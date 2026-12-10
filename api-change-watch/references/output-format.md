@@ -35,7 +35,7 @@
 
 | Сервис | URL из реестра | Рабочий адрес | Статус | Инструмент/время | Вывод |
 |---|---|---|---|---|---|
-| Ozon | https://t.me/s/OzonSellerAPI | https://t.me/s/OzonSellerAPI | прочитан | browser.tabs.open + browser.eval, 09.12.2026 | ... |
+| Ozon | https://t.me/s/OzonSellerAPI | https://t.me/s/OzonSellerAPI | прочитан | webfetch (html), 10.12.2026 | ... |
 
 Вывод — только по методам листа «Методы». Нельзя писать «прочитано» списком без статуса каждого URL.
 
