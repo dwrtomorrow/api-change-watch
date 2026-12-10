@@ -58,7 +58,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File "$env:USERPROFILE\.config\op
   - `format: "text"` — быстрый просмотр ленты и текста постов;
   - `format: "html"` — когда нужны точные даты: на каждый пост есть `data-post="<канал>/<id>"` и `<time datetime="2026-10-20T13:44:51+00:00">`. Дату брать из `datetime`, а не из «20 октября» внутри текста.
   - Пагинация в прошлое — ссылка `rel="prev"` / `?before=<id>`.
-  - Пост без текста («Please open Telegram to view this post») — браузер не обязателен: открыть `https://t.me/<канал>/<id>` через `webfetch`; если и там пусто — статус `открыт, контент не извлечён`.
+  - Пост без текста («Please open Telegram to view this post») — браузер не обязателен: открыть `https://t.me/<канал>/<id>?embed=1` через `webfetch` с `format: "html"` (обычный URL поста отдаёт только виджет); если и там пусто — статус `открыт, контент не извлечён`.
 - У Diplodoc (Яндекс) работает суффикс `.md` к URL: `.../changelog/all.md`.
 - Браузер (`browser.tabs.open` → ожидание `loading=false` / целевого текста через `browser.wait_for`, до 60 с → `browser.snapshot` → `browser.eval` по `document.body.innerText`, только через `execute`) — для SPA/JS, где `webfetch` отдаёт пустой каркас: `docs.ozon.ru`, `apidoc.cdek.ru`, `api-cdek.yonote.ru`, `dev.wildberries.ru`.
 - **Запрещено:** прямой вызов `browser_tabs_open` (такого инструмента нет). Только `browser.tabs.open`, `browser.snapshot`, `browser.eval`, `browser.wait_for`, `browser.tabs.close`.
@@ -85,10 +85,11 @@ powershell -NoProfile -ExecutionPolicy Bypass -File "$env:USERPROFILE\.config\op
 - `references/regulation-original.txt` — исходный «Проверка API.txt», эталон сверки формулировок.
 - `scripts/dump-xlsx.ps1` — выгрузка xlsx в UTF-8 текст с гиперссылками.
 
-Версия: 4 · 10.12.2026
+Версия: 5 · 10.12.2026
 
-**Changelog v4:**
+**Changelog v4–v5:**
 - Telegram читается через `webfetch` (`text` / `html`), без браузера; точные даты — из `time[datetime]`, пагинация — `?before=<id>`.
+- Отдельный пост — `t.me/<канал>/<id>?embed=1` (обычный URL отдаёт только виджет).
 - Браузер оставлен только как резерв для SPA, где `webfetch` не отдаёт контент.
 
 **Changelog v2:**
