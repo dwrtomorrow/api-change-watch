@@ -10,7 +10,7 @@
                                      "scripts/dump-xlsx.ps1"
                                  ],
                        "name":  "api-change-watch",
-                       "version":  "4"
+                       "version":  "5"
                    }
                ]
 }
