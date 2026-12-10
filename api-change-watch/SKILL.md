@@ -51,18 +51,23 @@ powershell -NoProfile -ExecutionPolicy Bypass -File "$env:USERPROFILE\.config\op
 
 Скрипт сохранён в UTF-8 **с BOM** — не пересохранять без BOM, иначе Windows PowerShell 5.1 сломает кириллицу. Запуск только с `-ExecutionPolicy Bypass`.
 
-### Чтение источников (только через `execute` + `tools["browser.*"]`)
+### Чтение источников: сначала `webfetch`, браузер — только если контент не отдаётся
 
+- **Основной инструмент — `webfetch`.** Он читает статические страницы, Telegram и большинство документации. Браузер — резервный вариант, а не первый.
+- **Telegram читается только через `webfetch`, браузер для него не нужен.** URL — `https://t.me/s/<канал>`:
+  - `format: "text"` — быстрый просмотр ленты и текста постов;
+  - `format: "html"` — когда нужны точные даты: на каждый пост есть `data-post="<канал>/<id>"` и `<time datetime="2026-10-20T13:44:51+00:00">`. Дату брать из `datetime`, а не из «20 октября» внутри текста.
+  - Пагинация в прошлое — ссылка `rel="prev"` / `?before=<id>`.
+  - Пост без текста («Please open Telegram to view this post») — браузер не обязателен: открыть `https://t.me/<канал>/<id>` через `webfetch`; если и там пусто — статус `открыт, контент не извлечён`.
+- У Diplodoc (Яндекс) работает суффикс `.md` к URL: `.../changelog/all.md`.
+- Браузер (`browser.tabs.open` → ожидание `loading=false` / целевого текста через `browser.wait_for`, до 60 с → `browser.snapshot` → `browser.eval` по `document.body.innerText`, только через `execute`) — для SPA/JS, где `webfetch` отдаёт пустой каркас: `docs.ozon.ru`, `apidoc.cdek.ru`, `api-cdek.yonote.ru`, `dev.wildberries.ru`.
 - **Запрещено:** прямой вызов `browser_tabs_open` (такого инструмента нет). Только `browser.tabs.open`, `browser.snapshot`, `browser.eval`, `browser.wait_for`, `browser.tabs.close`.
-- `webfetch` — для статических страниц; у Diplodoc (Яндекс) работает суффикс `.md` к URL: `.../changelog/all.md`.
-- Браузер (`browser.tabs.open` → ожидание `loading=false` / целевого текста через `browser.wait_for`, до 60 с → `browser.snapshot` → `browser.eval` по `document.body.innerText`) — для SPA/JS: `docs.ozon.ru`, `apidoc.cdek.ru`, `api-cdek.yonote.ru`, `dev.wildberries.ru`.
 - Если `snapshot` ушёл в таймаут — сразу пробовать `browser.eval` по `document.body.innerText` на той же вкладке.
-- Telegram: `https://t.me/s/<канал>`, парсить `.tgme_widget_message` (`time[datetime]`, `data-post`, текст).
 - Для больших SPA: `eval` по целевому контейнеру/разделу, а не по всему `body`; при пустом результате — проверить `iframe`, затем `snapshot` для структуры.
 - Для журналов с фильтрами (WB release-notes) — сбросить фильтры на «Все изменения» и проверить диапазон дат.
 - Сохранять функциональные якоря и параметры (`#tag/News`, `?search=...`). Отбрасывать только трекинг: `__rr`, `ysclid`, `utm_*`.
 - Не открывать тяжёлые SPA параллельно — один уникальный URL за раз. `?__rr=1` и `?__rr=2` — один документ.
-- Журнал попыток: не более 3 осмысленных попыток на URL за прогон, каждая попытка различается методом/условием (`webfetch` → браузер + ожидание → `eval`/целевой селектор/`.md`). Повтор identical таймаута не считается новой попыткой.
+- Журнал попыток: не более 3 осмысленных попыток на URL за прогон, каждая попытка различается методом/условием (`webfetch text` → `webfetch html`/`.md` → браузер + ожидание → `eval`/целевой селектор). Повтор identical таймаута не считается новой попыткой.
 
 ### Доступ и компенсация
 
@@ -80,7 +85,11 @@ powershell -NoProfile -ExecutionPolicy Bypass -File "$env:USERPROFILE\.config\op
 - `references/regulation-original.txt` — исходный «Проверка API.txt», эталон сверки формулировок.
 - `scripts/dump-xlsx.ps1` — выгрузка xlsx в UTF-8 текст с гиперссылками.
 
-Версия: 2 · 09.12.2026
+Версия: 4 · 10.12.2026
+
+**Changelog v4:**
+- Telegram читается через `webfetch` (`text` / `html`), без браузера; точные даты — из `time[datetime]`, пагинация — `?before=<id>`.
+- Браузер оставлен только как резерв для SPA, где `webfetch` не отдаёт контент.
 
 **Changelog v2:**
 - 5 статусов источника вместо 3 (открыт ≠ прочитан).
