@@ -32,15 +32,15 @@
 | Сервис | URL | Фактический результат | Статус | Чем компенсировано |
 |---|---|---|---|---|
 | Ozon | https://docs.ozon.ru/api/seller/?__rr=1#tag/News | Открывается в браузере; `snapshot` может таймаутить; извлекать через `browser.eval` по `document.body.innerText` | открыт, контент не извлечён | `t.me/s/OzonSellerAPI` (Telegram) |
-| Ozon | https://t.me/s/OzonSellerAPI | Прочитан через веб-версию Telegram | прочитан | — |
+| Ozon | https://t.me/s/OzonSellerAPI | Прочитан через `webfetch` (веб-версия Telegram) | прочитан | — |
 | Ozon | https://docs.ozon.ru/api/seller/ | То же, что `#tag/News` (один документ) | открыт, контент не извлечён | `t.me/s/OzonSellerAPI` |
 | Wildberries | https://seller.wildberries.ru/news-v2/news-list?types=8 | Требуется авторизация | не открыт: требуется авторизация | `t.me/s/wb_api_notifications` |
-| Wildberries | https://t.me/s/wb_api_notifications | Прочитан через веб-версию Telegram | прочитан | — |
+| Wildberries | https://t.me/s/wb_api_notifications | Прочитан через `webfetch` (веб-версия Telegram) | прочитан | — |
 | Wildberries | https://chat.wb.ru/all/019e9619-ce9e-7d5e-b08d-cc5db2297a93 | Редирект на лендинг приложения | не открыт: редирект | `t.me/s/wb_api_notifications` |
 | Wildberries | https://dev.wildberries.ru/release-notes | Открывается в браузере (бот-защита не подтверждена) | прочитан | — |
 | Wildberries | https://dev.wildberries.ru/ | Открывается в браузере | прочитан | — |
 | Яндекс Маркет | https://yandex.ru/dev/market/partner-api/doc/ru/changelog/all | Прочитан, есть `.md` | прочитан | — |
-| Яндекс Маркет | https://t.me/s/yandex_market_api | Прочитан через веб-версию Telegram | прочитан | — |
+| Яндекс Маркет | https://t.me/s/yandex_market_api | Прочитан через `webfetch` (веб-версия Telegram) | прочитан | — |
 | Яндекс Маркет | https://yandex.ru/dev/market/partner-api/doc/ru/ | Открывается, но это лендинг без журнала изменений | прочитан, журнала изменений нет | `changelog/all` |
 | Мегамаркет | https://openapi.megamarket.ru/ | Прочитан, журнала изменений нет | прочитан, журнала изменений нет | — |
 | CDEK | https://api-cdek.yonote.ru/share/api-cdek | SPA, контент не извлёкся | открыт, контент не извлечён | `apidoc.cdek.ru` (для changelog, не для планов) |
@@ -54,6 +54,8 @@
 
 ## Повторные попытки через встроенный браузер
 
+Относится к web-страницам (SPA/JS). Telegram в этот раздел не входит — он читается через `webfetch`.
+
 Если страница не открывается обычным способом (`webfetch`):
 1. Открыть её через встроенный браузер OpenCode (`browser.tabs.open` → дождаться `loading=false` / целевого текста через `browser.wait_for`, до 60 с → `browser.snapshot` → `browser.eval`).
 2. Если `snapshot` ушёл в таймаут — сразу пробовать `browser.eval` по `document.body.innerText` на той же вкладке.
@@ -66,14 +68,12 @@
 
 ## Приёмы извлечения
 
-**Telegram** (в браузере, после `navigate`):
-```js
-[...document.querySelectorAll('.tgme_widget_message')].map(m => ({
-  id: m.getAttribute('data-post'),
-  dt: m.querySelector('.tgme_widget_message_date time')?.getAttribute('datetime'),
-  txt: (m.querySelector('.tgme_widget_message_text')?.innerText || '').replace(/\s+/g,' ').slice(0,200)
-}))
-```
+**Telegram — только `webfetch`, браузер не нужен:**
+1. Лента: `webfetch` с `format: "text"` по `https://t.me/s/<канал>` — читается текст постов.
+2. Точные даты: `webfetch` с `format: "html"`. На каждый пост есть `data-post="<канал>/<id>"`, дата — в `<time datetime="YYYY-MM-DDTHH:MM:SS+00:00">`, текст — в `.tgme_widget_message_text`. Брать дату из `datetime`, а не из «20 октября» в тексте.
+3. Пагинация в прошлое: `?before=<id>` (ссылка `rel="prev"`), если в окне нужны более старые посты.
+4. Пост без текста («Please open Telegram to view this post»): открыть `https://t.me/<канал>/<id>` через `webfetch`; если и там пусто — статус `открыт, контент не извлечён` (в браузер не отправлять).
+5. Если `webfetch` вернул ошибку/пусто — повторить `webfetch` (text, затем html); только после этого — общий резервный порядок из раздела «Повторные попытки».
 
 **Страница с версиями (ГИС МТ)**: искать `v.(\d+)\.0\s+от\s+(\d{2})\.(\d{2})\.(\d{4})`, брать блок до следующей версии, фильтровать по `auth`, `cises`, `токен`, `JWT`, `simpleSignIn`.
 
